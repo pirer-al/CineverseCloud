@@ -7,7 +7,7 @@ Prototipo de persistencia políglota para un servicio de streaming. XML represen
 | Módulo | Lo que pide la especificación | Estado |
 | --- | --- | --- |
 | XML | Feed de al menos cinco películas, dos consultas XPath y una transformación FLWOR | Implementado con datos ficticios de tres distribuidoras |
-| MongoDB | Tres colecciones con al menos diez documentos cada una, dos operaciones MQL, dos agregaciones e índice compuesto con evidencia de ejecución | Diseño inicial |
+| MongoDB | Tres colecciones con al menos diez documentos cada una, dos operaciones MQL, dos agregaciones e índice compuesto con evidencia de ejecución | Carga inicial disponible. Operaciones y evidencia pendientes |
 | Neo4j | Unicidad y carga con MERGE de al menos seis usuarios y seis películas, recomendación social, camino mínimo y evidencia de PROFILE | Diseño inicial |
 | Distribución | Comparación de dos claves de fragmentación, réplica de tres nodos y matriz CAP | Pendiente |
 | Integración | Script que lea XML, escriba en ambos motores, muestre recomendaciones y sirva para la demo | Pendiente |
@@ -31,8 +31,18 @@ basex -i xml/syndication_feed.xml xml/catalogo-para-mongo.xq
 
 La primera consulta devuelve *Órbita de cristal* y *La última marea*. La segunda devuelve a Elena Vega y Mara Soto, con sus premios. La transformación emite un arreglo JSON ordenado por año descendente con los identificadores `m001`, `m002` y `m004`. La película con calificación exacta de 7.5 queda fuera.
 
+## Cargar los datos de MongoDB
+
+Con MongoDB local activo, ejecuta desde la raíz del proyecto:
+
+```powershell
+mongosh 'mongodb://localhost:27017' --file mongo/seed.js
+```
+
+El script carga en `cineverse_db` 10 usuarios, 10 películas y 16 sesiones de prueba. Las cinco primeras películas conservan los identificadores y metadatos del XML. Cada inserción usa un ID fijo y `$setOnInsert`, por lo que repetir la carga conserva los documentos existentes y sus cambios.
+
 ## Orden de implementación
 
-1. Poblar MongoDB y ejecutar las operaciones, agregaciones y planes antes y después de crear el índice.
+1. Implementar las operaciones MQL y las agregaciones, y comparar los planes antes y después de crear el índice.
 2. Cargar el grafo con IDs compartidos y verificar las consultas de recomendación y camino mínimo con `PROFILE`.
 3. Redactar el análisis de distribución y ejecutar de punta a punta el script de demostración.
