@@ -1,0 +1,38 @@
+﻿# CineVerse Cloud
+
+Prototipo de persistencia políglota para un servicio de streaming. XML representa el catálogo de origen, MongoDB almacena el catálogo y la actividad de reproducción, y Neo4j representa las relaciones que alimentan las recomendaciones sociales.
+
+## Alcance de la entrega
+
+| Módulo | Lo que pide la especificación | Estado |
+| --- | --- | --- |
+| XML | Feed de al menos cinco películas, dos consultas XPath y una transformación FLWOR | Implementado con datos ficticios de tres distribuidoras |
+| MongoDB | Tres colecciones con al menos diez documentos cada una, dos operaciones MQL, dos agregaciones e índice compuesto con evidencia de ejecución | Diseño inicial |
+| Neo4j | Unicidad y carga con MERGE de al menos seis usuarios y seis películas, recomendación social, camino mínimo y evidencia de PROFILE | Diseño inicial |
+| Distribución | Comparación de dos claves de fragmentación, réplica de tres nodos y matriz CAP | Pendiente |
+| Integración | Script que lea XML, escriba en ambos motores, muestre recomendaciones y sirva para la demo | Pendiente |
+
+## Modelo inicial
+
+- En `cineverse_db`, `media_catalog` contendrá las fichas de películas con reparto y especificaciones técnicas embebidos, porque la ficha se consulta como una unidad. `users` contendrá el historial de las últimas cinco búsquedas. `playback_sessions` referenciará al usuario y a la película por ID, ya que ambos se reutilizan en muchas sesiones y el historial de reproducción crece de forma independiente.
+- En Neo4j, `User` seguirá a otros usuarios mediante `FOLLOWS` y se conectará con películas mediante `WATCHED` y `RATED`. `Person` se conectará con `Movie` mediante `DIRECTED`, y `Movie` con `Genre` mediante `IN_GENRE`.
+- El identificador de película del XML será `media_catalog._id` en MongoDB y `Movie.id` en Neo4j. La futura integración podrá repetir la carga usando el mismo identificador. El JSON inicial conserva los campos del feed y deja el reparto para los datos de prueba de MongoDB.
+- Para las sesiones se compararán una clave monótona por fecha o ID y la clave compuesta `{ country: 1, user_id: 'hashed' }`. El análisis revisará la concentración de escrituras, la distribución por país y el efecto de cada opción en el enrutamiento de consultas.
+
+## Ejecutar el módulo XML
+
+Desde la raíz del proyecto con BaseX disponible en PATH:
+
+```powershell
+basex -i xml/syndication_feed.xml xml/titulos-4k-es-mx.xq
+basex -i xml/syndication_feed.xml xml/directores-sci-fi.xq
+basex -i xml/syndication_feed.xml xml/catalogo-para-mongo.xq
+```
+
+La primera consulta devuelve *Órbita de cristal* y *La última marea*. La segunda devuelve a Elena Vega y Mara Soto, con sus premios. La transformación emite un arreglo JSON ordenado por año descendente con los identificadores `m001`, `m002` y `m004`. La película con calificación exacta de 7.5 queda fuera.
+
+## Orden de implementación
+
+1. Poblar MongoDB y ejecutar las operaciones, agregaciones y planes antes y después de crear el índice.
+2. Cargar el grafo con IDs compartidos y verificar las consultas de recomendación y camino mínimo con `PROFILE`.
+3. Redactar el análisis de distribución y ejecutar de punta a punta el script de demostración.

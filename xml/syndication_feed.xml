@@ -1,0 +1,43 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<catalog>
+  <movie id="m001" distributor="Horizonte">
+    <title>Órbita de cristal</title>
+    <year>2025</year>
+    <genres><genre>Sci-Fi</genre><genre>Drama</genre></genres>
+    <director award="Premio Aurora">Elena Vega</director>
+    <technical><resolution>4K-HDR</resolution><audio lang="es-MX"/><audio lang="en-US"/></technical>
+    <criticRating>8.6</criticRating>
+  </movie>
+  <movie id="m002" distributor="Faro">
+    <title>La última marea</title>
+    <year>2023</year>
+    <genres><genre>Drama</genre></genres>
+    <director>Diego Ríos</director>
+    <technical><resolution>4K-HDR</resolution><audio lang="es-MX"/></technical>
+    <criticRating>8.1</criticRating>
+  </movie>
+  <movie id="m003" distributor="Horizonte">
+    <title>Archipiélago rojo</title>
+    <year>2024</year>
+    <genres><genre>Sci-Fi</genre></genres>
+    <director award="Premio Prisma">Mara Soto</director>
+    <technical><resolution>4K-HDR</resolution><audio lang="es-ES"/></technical>
+    <criticRating>7.5</criticRating>
+  </movie>
+  <movie id="m004" distributor="Meridiano">
+    <title>Ruido de fondo</title>
+    <year>2022</year>
+    <genres><genre>Sci-Fi</genre><genre>Suspenso</genre></genres>
+    <director>Luis Cano</director>
+    <technical><resolution>1080p</resolution><audio lang="es-MX"/></technical>
+    <criticRating>7.8</criticRating>
+  </movie>
+  <movie id="m005" distributor="Faro">
+    <title>El patio azul</title>
+    <year>2021</year>
+    <genres><genre>Comedia</genre></genres>
+    <director award="Premio Faro">Inés Luna</director>
+    <technical><resolution>1080p</resolution><audio lang="es-MX"/></technical>
+    <criticRating>7.2</criticRating>
+  </movie>
+</catalog>
