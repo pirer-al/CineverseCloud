@@ -7,7 +7,7 @@ Prototipo de persistencia políglota para un servicio de streaming. XML represen
 | Módulo | Lo que pide la especificación | Estado |
 | --- | --- | --- |
 | XML | Feed de al menos cinco películas, dos consultas XPath y una transformación FLWOR | Implementado con datos ficticios de tres distribuidoras |
-| MongoDB | Tres colecciones con al menos diez documentos cada una, dos operaciones MQL, dos agregaciones e índice compuesto con evidencia de ejecución | Carga inicial y operaciones MQL disponibles. Agregaciones e índice pendientes |
+| MongoDB | Tres colecciones con al menos diez documentos cada una, dos operaciones MQL, dos agregaciones e índice compuesto con evidencia de ejecución | Carga inicial, operaciones MQL y agregaciones disponibles. Índice pendiente |
 | Neo4j | Unicidad y carga con MERGE de al menos seis usuarios y seis películas, recomendación social, camino mínimo y evidencia de PROFILE | Diseño inicial |
 | Distribución | Comparación de dos claves de fragmentación, réplica de tres nodos y matriz CAP | Pendiente |
 | Integración | Script que lea XML, escriba en ambos motores, muestre recomendaciones y sirva para la demo | Pendiente |
@@ -51,8 +51,18 @@ mongosh 'mongodb://localhost:27017' --file mongo/operations.js
 
 La consulta con `$elemMatch` busca películas donde una misma entrada del reparto identifica a Lucía Mora como protagonista. La actualización agrega seis búsquedas de ejemplo al usuario `u001` mediante `$push` y `$each`. Con `$slice: -5` el historial queda en `4K-HDR`, `Faro`, `suspenso`, `comedia` y `Sci-Fi`, en ese orden. Ejecutar el script modifica el historial de esa cuenta de prueba.
 
+## Ejecutar las agregaciones de MongoDB
+
+Después de cargar los datos de prueba:
+
+```powershell
+mongosh 'mongodb://localhost:27017' --file mongo/aggregations.js
+```
+
+La primera agregación suma los minutos por película, obtiene el título con `$lookup` y devuelve los cinco contenidos más reproducidos. La segunda usa `$unwind` para contar películas y promediar la calificación crítica por género. Una película con varios géneros contribuye a cada uno de ellos.
+
 ## Orden de implementación
 
-1. Implementar las agregaciones de MongoDB y comparar los planes antes y después de crear el índice.
+1. Crear el índice compuesto de MongoDB y comparar los planes antes y después de crearlo.
 2. Cargar el grafo con IDs compartidos y verificar las consultas de recomendación y camino mínimo con `PROFILE`.
 3. Redactar el análisis de distribución y ejecutar de punta a punta el script de demostración.
