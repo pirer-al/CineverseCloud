@@ -7,7 +7,7 @@ Prototipo de persistencia políglota para un servicio de streaming. XML represen
 | Módulo | Lo que pide la especificación | Estado |
 | --- | --- | --- |
 | XML | Feed de al menos cinco películas, dos consultas XPath y una transformación FLWOR | Implementado con datos ficticios de tres distribuidoras |
-| MongoDB | Tres colecciones con al menos diez documentos cada una, dos operaciones MQL, dos agregaciones e índice compuesto con evidencia de ejecución | Carga inicial, operaciones MQL y agregaciones disponibles. Índice pendiente |
+| MongoDB | Tres colecciones con al menos diez documentos cada una, dos operaciones MQL, dos agregaciones e índice compuesto con evidencia de ejecución | Implementado y verificado localmente |
 | Neo4j | Unicidad y carga con MERGE de al menos seis usuarios y seis películas, recomendación social, camino mínimo y evidencia de PROFILE | Diseño inicial |
 | Distribución | Comparación de dos claves de fragmentación, réplica de tres nodos y matriz CAP | Pendiente |
 | Integración | Script que lea XML, escriba en ambos motores, muestre recomendaciones y sirva para la demo | Pendiente |
@@ -61,8 +61,24 @@ mongosh 'mongodb://localhost:27017' --file mongo/aggregations.js
 
 La primera agregación suma los minutos por película, obtiene el título con `$lookup` y devuelve los cinco contenidos más reproducidos. La segunda usa `$unwind` para contar películas y promediar la calificación crítica por género. Una película con varios géneros contribuye a cada uno de ellos.
 
+## Comparar los planes de ejecución de MongoDB
+
+Después de cargar los datos de prueba:
+
+```powershell
+mongosh 'mongodb://localhost:27017' --quiet --file mongo/index-comparison.js
+```
+
+La consulta recupera las sesiones de `u001` de noviembre de 2026 y las ordena por fecha descendente. El índice `{ user_id: 1, started_at: -1 }` usa la igualdad por usuario seguida del rango de fechas y entrega las sesiones en el orden solicitado. La línea base usa `hint({ $natural: 1 })` para reproducir el recorrido completo incluso si el índice ya existe. El segundo plan se obtiene dejando que MongoDB elija el índice.
+
+| Plan ganador | Resultados | Documentos examinados | Claves examinadas |
+| --- | ---: | ---: | ---: |
+| `SORT` sobre `COLLSCAN` | 2 | 16 | 0 |
+| `FETCH` sobre `IXSCAN` | 2 | 2 | 2 |
+
+[Evidencia de `explain('executionStats')`](mongo/index-evidence.json)
+
 ## Orden de implementación
 
-1. Crear el índice compuesto de MongoDB y comparar los planes antes y después de crearlo.
-2. Cargar el grafo con IDs compartidos y verificar las consultas de recomendación y camino mínimo con `PROFILE`.
-3. Redactar el análisis de distribución y ejecutar de punta a punta el script de demostración.
+1. Cargar el grafo con IDs compartidos y verificar las consultas de recomendación y camino mínimo con `PROFILE`.
+2. Redactar el análisis de distribución y ejecutar de punta a punta el script de demostración.

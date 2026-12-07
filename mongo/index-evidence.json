@@ -1,0 +1,83 @@
+﻿{
+  "mongodbVersion": "9.0.8",
+  "index": "sessions_by_user_and_date",
+  "baseline": {
+    "plan": {
+      "isCached": false,
+      "stage": "SORT",
+      "sortPattern": {
+        "started_at": -1
+      },
+      "memLimit": 104857600,
+      "type": "simple",
+      "inputStage": {
+        "stage": "COLLSCAN",
+        "filter": {
+          "$and": [
+            {
+              "user_id": {
+                "$eq": "u001"
+              }
+            },
+            {
+              "started_at": {
+                "$lt": {
+                  "$date": "2026-12-01T00:00:00Z"
+                }
+              }
+            },
+            {
+              "started_at": {
+                "$gte": {
+                  "$date": "2026-11-01T00:00:00Z"
+                }
+              }
+            }
+          ]
+        },
+        "nss": "cineverse_db.playback_sessions",
+        "direction": "forward"
+      }
+    },
+    "returned": 2,
+    "documentsExamined": 16,
+    "keysExamined": 0
+  },
+  "indexed": {
+    "plan": {
+      "isCached": false,
+      "stage": "FETCH",
+      "nss": "cineverse_db.playback_sessions",
+      "inputStage": {
+        "stage": "IXSCAN",
+        "nss": "cineverse_db.playback_sessions",
+        "keyPattern": {
+          "user_id": 1,
+          "started_at": -1
+        },
+        "indexName": "sessions_by_user_and_date",
+        "isMultiKey": false,
+        "multiKeyPaths": {
+          "user_id": [],
+          "started_at": []
+        },
+        "isUnique": false,
+        "isSparse": false,
+        "isPartial": false,
+        "indexVersion": 2,
+        "direction": "forward",
+        "indexBounds": {
+          "user_id": [
+            "[\"u001\", \"u001\"]"
+          ],
+          "started_at": [
+            "(new Date(1796083200000), new Date(1793491200000)]"
+          ]
+        }
+      }
+    },
+    "returned": 2,
+    "documentsExamined": 2,
+    "keysExamined": 2
+  }
+}
