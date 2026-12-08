@@ -8,7 +8,7 @@ Prototipo de persistencia políglota para un servicio de streaming. XML represen
 | --- | --- | --- |
 | XML | Feed de al menos cinco películas, dos consultas XPath y una transformación FLWOR | Implementado con datos ficticios de tres distribuidoras |
 | MongoDB | Tres colecciones con al menos diez documentos cada una, dos operaciones MQL, dos agregaciones e índice compuesto con evidencia de ejecución | Implementado y verificado localmente |
-| Neo4j | Unicidad y carga con MERGE de al menos seis usuarios y seis películas, recomendación social, camino mínimo y evidencia de PROFILE | Diseño inicial |
+| Neo4j | Unicidad y carga con MERGE de al menos seis usuarios y seis películas, recomendación social, camino mínimo y evidencia de PROFILE | Carga inicial disponible. Consultas y evidencia pendientes |
 | Distribución | Comparación de dos claves de fragmentación, réplica de tres nodos y matriz CAP | Pendiente |
 | Integración | Script que lea XML, escriba en ambos motores, muestre recomendaciones y sirva para la demo | Pendiente |
 
@@ -16,7 +16,7 @@ Prototipo de persistencia políglota para un servicio de streaming. XML represen
 
 - En `cineverse_db`, `media_catalog` contendrá las fichas de películas con reparto y especificaciones técnicas embebidos, porque la ficha se consulta como una unidad. `users` contendrá el historial de las últimas cinco búsquedas. `playback_sessions` referenciará al usuario y a la película por ID, ya que ambos se reutilizan en muchas sesiones y el historial de reproducción crece de forma independiente.
 - En Neo4j, `User` seguirá a otros usuarios mediante `FOLLOWS` y se conectará con películas mediante `WATCHED` y `RATED`. `Person` se conectará con `Movie` mediante `DIRECTED`, y `Movie` con `Genre` mediante `IN_GENRE`.
-- El identificador de película del XML se usa como `media_catalog._id` en MongoDB y se usará como `Movie.id` en Neo4j. La transformación JSON incluye el reparto y las especificaciones técnicas del feed.
+- El identificador de película del XML se usa como `media_catalog._id` en MongoDB y como `Movie.id` en Neo4j. La transformación JSON incluye el reparto y las especificaciones técnicas del feed.
 - Para las sesiones se compararán una clave monótona por fecha o ID y la clave compuesta `{ country: 1, user_id: 'hashed' }`. El análisis revisará la concentración de escrituras, la distribución por país y el efecto de cada opción en el enrutamiento de consultas.
 
 ## Ejecutar el módulo XML
@@ -78,7 +78,20 @@ La consulta recupera las sesiones de `u001` de noviembre de 2026 y las ordena po
 
 [Evidencia de `explain('executionStats')`](mongo/index-evidence.json)
 
+## Cargar el grafo de Neo4j
+
+En Neo4j Desktop con soporte para varias bases, ejecuta `` CREATE DATABASE `cineverse-graph` IF NOT EXISTS; `` desde la base `system`. El nombre usa un guion para ajustarse a las reglas de Neo4j. Si tu instancia usa la base `neo4j`, indica ese nombre en el comando de carga. [Reglas de nombres de Neo4j](https://neo4j.com/docs/operations-manual/current/database-administration/standard-databases/naming-databases/)
+
+Con la instancia activa y Cypher Shell disponible, ejecuta desde la raíz del proyecto:
+
+```powershell
+cypher-shell -a bolt://localhost:7687 -u neo4j -d cineverse-graph -f neo4j/seed.cypher
+```
+
+La carga crea cuatro restricciones de unicidad, seis usuarios y seis películas con los mismos IDs que en MongoDB. También carga sus directores, géneros, seguimientos, reproducciones y calificaciones de usuarios en escala de 1 a 5. El script usa `IF NOT EXISTS` y `MERGE` para poder repetir la carga.
+
 ## Orden de implementación
 
-1. Cargar el grafo con IDs compartidos y verificar las consultas de recomendación y camino mínimo con `PROFILE`.
-2. Redactar el análisis de distribución y ejecutar de punta a punta el script de demostración.
+1. Implementar y verificar las consultas de recomendación social y camino mínimo en Neo4j.
+2. Capturar los planes de ejecución con `PROFILE`.
+3. Redactar el análisis de distribución y ejecutar de punta a punta el script de demostración.
