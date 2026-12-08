@@ -15,6 +15,6 @@ const result = database.users.updateOne(
   { $push: { recent_searches: { $each: searches, $slice: -5 } } },
 );
 if (result.matchedCount !== 1) {
-  throw new Error('No se encontró el usuario de prueba. Ejecuta mongo/seed.js primero.');
+  throw new Error('No se encontró el usuario de prueba. Ejecuta mongo/seed.ps1 primero.');
 }
 printjson(database.users.findOne({ _id: userId }, { recent_searches: 1 }));

@@ -5,6 +5,7 @@
     <year>2025</year>
     <genres><genre>Sci-Fi</genre><genre>Drama</genre></genres>
     <director award="Premio Aurora">Elena Vega</director>
+    <cast><actor role="Protagonista">Lucía Mora</actor></cast>
     <technical><resolution>4K-HDR</resolution><audio lang="es-MX"/><audio lang="en-US"/></technical>
     <criticRating>8.6</criticRating>
   </movie>
@@ -13,6 +14,7 @@
     <year>2023</year>
     <genres><genre>Drama</genre></genres>
     <director>Diego Ríos</director>
+    <cast><actor role="Protagonista">Mateo Silva</actor></cast>
     <technical><resolution>4K-HDR</resolution><audio lang="es-MX"/></technical>
     <criticRating>8.1</criticRating>
   </movie>
@@ -21,14 +23,16 @@
     <year>2024</year>
     <genres><genre>Sci-Fi</genre></genres>
     <director award="Premio Prisma">Mara Soto</director>
+    <cast><actor role="Protagonista">Lucía Mora</actor></cast>
     <technical><resolution>4K-HDR</resolution><audio lang="es-ES"/></technical>
-    <criticRating>7.5</criticRating>
+    <criticRating>7.7</criticRating>
   </movie>
   <movie id="m004" distributor="Meridiano">
     <title>Ruido de fondo</title>
     <year>2022</year>
     <genres><genre>Sci-Fi</genre><genre>Suspenso</genre></genres>
     <director>Luis Cano</director>
+    <cast><actor role="Protagonista">Mateo Silva</actor></cast>
     <technical><resolution>1080p</resolution><audio lang="es-MX"/></technical>
     <criticRating>7.8</criticRating>
   </movie>
@@ -37,7 +41,62 @@
     <year>2021</year>
     <genres><genre>Comedia</genre></genres>
     <director award="Premio Faro">Inés Luna</director>
+    <cast><actor role="Protagonista">Lucía Mora</actor></cast>
     <technical><resolution>1080p</resolution><audio lang="es-MX"/></technical>
-    <criticRating>7.2</criticRating>
+    <criticRating>7.6</criticRating>
+  </movie>
+  <movie id="m006" distributor="Meridiano">
+    <title>La estación vacía</title>
+    <year>2020</year>
+    <genres><genre>Suspenso</genre></genres>
+    <director>Ana León</director>
+    <cast><actor role="Protagonista">Mateo Silva</actor></cast>
+    <technical><resolution>1080p</resolution><audio lang="es-MX"/></technical>
+    <criticRating>7.9</criticRating>
+  </movie>
+  <movie id="m007" distributor="Faro">
+    <title>Kilómetro cero</title>
+    <year>2019</year>
+    <genres><genre>Drama</genre></genres>
+    <director>Elena Vega</director>
+    <cast><actor role="Protagonista">Lucía Mora</actor></cast>
+    <technical><resolution>1080p</resolution><audio lang="es-MX"/></technical>
+    <criticRating>7.6</criticRating>
+  </movie>
+  <movie id="m008" distributor="Horizonte">
+    <title>Ecos del norte</title>
+    <year>2026</year>
+    <genres><genre>Sci-Fi</genre></genres>
+    <director>Mara Soto</director>
+    <cast><actor role="Protagonista">Mateo Silva</actor></cast>
+    <technical><resolution>1080p</resolution><audio lang="es-MX"/></technical>
+    <criticRating>8.3</criticRating>
+  </movie>
+  <movie id="m009" distributor="Faro">
+    <title>Domingo de lluvia</title>
+    <year>2022</year>
+    <genres><genre>Comedia</genre></genres>
+    <director>Inés Luna</director>
+    <cast><actor role="Protagonista">Lucía Mora</actor></cast>
+    <technical><resolution>1080p</resolution><audio lang="es-MX"/></technical>
+    <criticRating>7.8</criticRating>
+  </movie>
+  <movie id="m010" distributor="Meridiano">
+    <title>El faro sumergido</title>
+    <year>2024</year>
+    <genres><genre>Suspenso</genre><genre>Drama</genre></genres>
+    <director>Diego Ríos</director>
+    <cast><actor role="Protagonista">Mateo Silva</actor></cast>
+    <technical><resolution>1080p</resolution><audio lang="es-MX"/></technical>
+    <criticRating>8.0</criticRating>
+  </movie>
+  <movie id="m011" distributor="Horizonte">
+    <title>Cartas de invierno</title>
+    <year>2025</year>
+    <genres><genre>Drama</genre></genres>
+    <director>Ana León</director>
+    <cast><actor role="Protagonista">Lucía Mora</actor></cast>
+    <technical><resolution>1080p</resolution><audio lang="es-MX"/></technical>
+    <criticRating>7.5</criticRating>
   </movie>
 </catalog>

@@ -16,7 +16,7 @@ Prototipo de persistencia políglota para un servicio de streaming. XML represen
 
 - En `cineverse_db`, `media_catalog` contendrá las fichas de películas con reparto y especificaciones técnicas embebidos, porque la ficha se consulta como una unidad. `users` contendrá el historial de las últimas cinco búsquedas. `playback_sessions` referenciará al usuario y a la película por ID, ya que ambos se reutilizan en muchas sesiones y el historial de reproducción crece de forma independiente.
 - En Neo4j, `User` seguirá a otros usuarios mediante `FOLLOWS` y se conectará con películas mediante `WATCHED` y `RATED`. `Person` se conectará con `Movie` mediante `DIRECTED`, y `Movie` con `Genre` mediante `IN_GENRE`.
-- El identificador de película del XML será `media_catalog._id` en MongoDB y `Movie.id` en Neo4j. La futura integración podrá repetir la carga usando el mismo identificador. El JSON inicial conserva los campos del feed y deja el reparto para los datos de prueba de MongoDB.
+- El identificador de película del XML se usa como `media_catalog._id` en MongoDB y se usará como `Movie.id` en Neo4j. La transformación JSON incluye el reparto y las especificaciones técnicas del feed.
 - Para las sesiones se compararán una clave monótona por fecha o ID y la clave compuesta `{ country: 1, user_id: 'hashed' }`. El análisis revisará la concentración de escrituras, la distribución por país y el efecto de cada opción en el enrutamiento de consultas.
 
 ## Ejecutar el módulo XML
@@ -29,17 +29,17 @@ basex -i xml/syndication_feed.xml xml/directores-sci-fi.xq
 basex -i xml/syndication_feed.xml xml/catalogo-para-mongo.xq
 ```
 
-La primera consulta devuelve *Órbita de cristal* y *La última marea*. La segunda devuelve a Elena Vega y Mara Soto, con sus premios. La transformación emite un arreglo JSON ordenado por año descendente con los identificadores `m001`, `m002` y `m004`. La película con calificación exacta de 7.5 queda fuera.
+La primera consulta devuelve *Órbita de cristal* y *La última marea*. La segunda devuelve a Elena Vega y Mara Soto, con sus premios. De las 11 películas del feed, la transformación genera 10 documentos ordenados por año descendente. *Cartas de invierno* (`m011`) queda fuera porque su calificación es exactamente 7.5.
 
 ## Cargar los datos de MongoDB
 
-Con MongoDB local activo, ejecuta desde la raíz del proyecto:
+Con MongoDB local activo y `basex` y `mongosh` disponibles en PATH, ejecuta desde la raíz del proyecto:
 
 ```powershell
-mongosh 'mongodb://localhost:27017' --file mongo/seed.js
+./mongo/seed.ps1
 ```
 
-El script carga en `cineverse_db` 10 usuarios, 10 películas y 16 sesiones de prueba. Las cinco primeras películas conservan los identificadores y metadatos del XML. Cada inserción usa un ID fijo y `$setOnInsert`, por lo que repetir la carga conserva los documentos existentes y sus cambios.
+El script ejecuta `catalogo-para-mongo.xq` sobre `syndication_feed.xml` y carga el JSON resultante en `cineverse_db.media_catalog`. La carga inserta o actualiza las 10 películas por ID. También genera 10 usuarios y 16 sesiones de prueba. Repetirla conserva el historial de los usuarios y las sesiones existentes. Para usar otra instancia, pasa su URI con `-MongoUri`.
 
 ## Ejecutar las operaciones MQL
 
