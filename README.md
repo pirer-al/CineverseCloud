@@ -10,7 +10,7 @@ Prototipo de persistencia políglota para un servicio de streaming. XML represen
 | MongoDB | Tres colecciones con al menos diez documentos cada una, dos operaciones MQL, dos agregaciones e índice compuesto con evidencia de ejecución | Implementado y verificado localmente |
 | Neo4j | Unicidad y carga con MERGE de al menos seis usuarios y seis películas, recomendación social, camino mínimo y evidencia de PROFILE | Implementado y verificado localmente |
 | Distribución | Comparación de dos claves de fragmentación, réplica de tres nodos y matriz CAP | Diseño resumido |
-| Integración | Script que lea XML, escriba en ambos motores, muestre recomendaciones y sirva para la demo | Pendiente |
+| Integración | Script que lea XML, escriba en ambos motores, muestre recomendaciones y sirva para la demo | Flujo verificado localmente |
 
 ## Modelo inicial
 
@@ -127,6 +127,17 @@ El módulo pide un análisis de diseño y se puede entregar sin desplegar un cl�
 - **Replica set de tres nodos.** Un primario recibe escrituras y dos secundarios replican. Con `writeConcern: { w: 'majority' }`, confirmar una escritura requiere dos de los tres miembros con datos. Si cae el primario, los dos secundarios pueden elegir un nuevo primario. [Arquitectura de tres nodos](https://www.mongodb.com/docs/manual/core/replica-set-architecture-three-members/)
 - **Matriz CAP.** Durante una partición de red, Catálogo y Streaming priorizan disponibilidad y aceptan datos temporalmente desactualizados (AP con BASE). Facturación y Licencias priorizan decisiones consistentes y posponen operaciones que no pueden confirmar (CP con transacciones ACID). [Teorema CAP, Gilbert y Lynch](https://groups.csail.mit.edu/tds/papers/Gilbert/Brewer2.pdf)
 
-## Siguiente módulo
+## Ejecutar la integración local
 
-Integrar MongoDB y Neo4j y verificar el flujo de demostración de punta a punta.
+Con MongoDB y Neo4j activos, BaseX en PATH y el grafo de [prueba cargado](#cargar-el-grafo-de-neo4j), ejecuta desde la raíz:
+
+```powershell
+python -m pip install -r integration/requirements.txt
+python -X utf8 integration/demo.py
+```
+
+El script pide la contraseña de Neo4j. Puedes pasarla mediante `NEO4J_PASSWORD`. Para apuntar a otras instancias, puedes definir `MONGODB_URI`, `MONGODB_DATABASE`, `NEO4J_URI`, `NEO4J_DATABASE` y `NEO4J_USERNAME`. Si tu instancia de Neo4j usa la base `neo4j`, configura `$env:NEO4J_DATABASE = 'neo4j'` antes de ejecutar el script.
+
+La demo usa `catalogo-para-mongo.xq` para leer *Ecos del norte* (`m008`) del XML, inserta o actualiza su ficha en `media_catalog` y enlaza su nodo `Movie` con `Genre` mediante `IN_GENRE`. Luego ejecuta `neo4j/recommendations.cypher` para `u001` y muestra *Archipiélago rojo* y *Ruido de fondo* con el grafo de prueba. Puedes elegir otros IDs con `--movie-id` y `--viewer-id`.
+
+MongoDB y Neo4j confirman sus escrituras por separado. Si falla un paso después de una escritura, vuelve a ejecutar el mismo comando para completar el flujo. Ambos pasos reutilizan el identificador de la película.
