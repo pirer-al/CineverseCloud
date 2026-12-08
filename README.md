@@ -2,6 +2,14 @@
 
 Prototipo de persistencia políglota para un servicio de streaming. XML representa el catálogo de origen, MongoDB almacena el catálogo y la actividad de reproducción, y Neo4j representa las relaciones que alimentan las recomendaciones sociales.
 
+## Inicio rápido
+
+Los comandos se ejecutan desde la raíz del repositorio en PowerShell. Para la demostración completa, sigue este orden:
+
+1. Instala BaseX y Python, y arranca MongoDB y Neo4j. Comprueba que `basex`, `mongosh` y `cypher-shell` estén disponibles.
+2. [Carga los datos de MongoDB](#cargar-los-datos-de-mongodb) y [carga el grafo de Neo4j](#cargar-el-grafo-de-neo4j).
+3. [Ejecuta la integración](#ejecutar-la-integración-local) para cargar una película desde el XML en ambos motores y ver las recomendaciones en consola.
+
 ## Alcance de la entrega
 
 | Módulo | Lo que pide la especificación | Estado |
