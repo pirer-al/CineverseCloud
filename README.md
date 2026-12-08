@@ -8,7 +8,7 @@ Prototipo de persistencia políglota para un servicio de streaming. XML represen
 | --- | --- | --- |
 | XML | Feed de al menos cinco películas, dos consultas XPath y una transformación FLWOR | Implementado con datos ficticios de tres distribuidoras |
 | MongoDB | Tres colecciones con al menos diez documentos cada una, dos operaciones MQL, dos agregaciones e índice compuesto con evidencia de ejecución | Implementado y verificado localmente |
-| Neo4j | Unicidad y carga con MERGE de al menos seis usuarios y seis películas, recomendación social, camino mínimo y evidencia de PROFILE | Carga y consultas verificadas. Evidencia de PROFILE pendiente |
+| Neo4j | Unicidad y carga con MERGE de al menos seis usuarios y seis películas, recomendación social, camino mínimo y evidencia de PROFILE | Implementado y verificado localmente |
 | Distribución | Comparación de dos claves de fragmentación, réplica de tres nodos y matriz CAP | Pendiente |
 | Integración | Script que lea XML, escriba en ambos motores, muestre recomendaciones y sirva para la demo | Pendiente |
 
@@ -103,7 +103,24 @@ La recomendación considera calificaciones de al menos 4 de personas a las que e
 
 La consulta de camino mínimo sigue la dirección de `FOLLOWS`. Entre `u001` y `u004` encuentra la ruta `u001 → u002 → u004`, de dos saltos. Si el destino no es alcanzable, devuelve cero filas.
 
+## Inspeccionar los planes de Neo4j con PROFILE
+
+En Neo4j Browser, abre la base donde cargaste el grafo y define los parámetros:
+
+```cypher
+:param {viewerId: 'u001', sourceId: 'u001', targetId: 'u004'}
+```
+
+Copia el contenido de cada archivo de consulta en una ejecución separada y escribe `PROFILE` al inicio. Neo4j ejecuta la consulta y muestra las filas reales y los accesos internos (`DB Hits`) de cada operador. [Manual de planes de ejecución de Neo4j](https://neo4j.com/docs/cypher-manual/current/planning-and-tuning/execution-plans/)
+
+| Consulta | Filas devueltas | DB Hits totales | Operadores observados |
+| --- | ---: | ---: | --- |
+| Recomendación social | 2 | 35 | `NodeUniqueIndexSeek` localiza al usuario, `Expand(All)` recorre los seguimientos y las calificaciones, y `AntiSemiApply` excluye las películas vistas |
+| Camino mínimo | 1 | 12 | Dos `NodeUniqueIndexSeek` localizan los extremos y `ShortestPath` encuentra la ruta de dos saltos |
+
+La [evidencia de PROFILE](neo4j/profile-evidence.txt) contiene los parámetros, resultados y planes que devolvió Neo4j 2026.10.2 Community con los datos de prueba.
+
 ## Orden de implementación
 
-1. Capturar los planes de ejecución con `PROFILE`.
-2. Redactar el análisis de distribución y ejecutar de punta a punta el script de demostración.
+1. Redactar el análisis de distribución.
+2. Ejecutar de punta a punta el script de demostración.
