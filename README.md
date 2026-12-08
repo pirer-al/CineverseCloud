@@ -9,7 +9,7 @@ Prototipo de persistencia políglota para un servicio de streaming. XML represen
 | XML | Feed de al menos cinco películas, dos consultas XPath y una transformación FLWOR | Implementado con datos ficticios de tres distribuidoras |
 | MongoDB | Tres colecciones con al menos diez documentos cada una, dos operaciones MQL, dos agregaciones e índice compuesto con evidencia de ejecución | Implementado y verificado localmente |
 | Neo4j | Unicidad y carga con MERGE de al menos seis usuarios y seis películas, recomendación social, camino mínimo y evidencia de PROFILE | Implementado y verificado localmente |
-| Distribución | Comparación de dos claves de fragmentación, réplica de tres nodos y matriz CAP | Pendiente |
+| Distribución | Comparación de dos claves de fragmentación, réplica de tres nodos y matriz CAP | Diseño resumido |
 | Integración | Script que lea XML, escriba en ambos motores, muestre recomendaciones y sirva para la demo | Pendiente |
 
 ## Modelo inicial
@@ -17,7 +17,6 @@ Prototipo de persistencia políglota para un servicio de streaming. XML represen
 - En `cineverse_db`, `media_catalog` contendrá las fichas de películas con reparto y especificaciones técnicas embebidos, porque la ficha se consulta como una unidad. `users` contendrá el historial de las últimas cinco búsquedas. `playback_sessions` referenciará al usuario y a la película por ID, ya que ambos se reutilizan en muchas sesiones y el historial de reproducción crece de forma independiente.
 - En Neo4j, `User` seguirá a otros usuarios mediante `FOLLOWS` y se conectará con películas mediante `WATCHED` y `RATED`. `Person` se conectará con `Movie` mediante `DIRECTED`, y `Movie` con `Genre` mediante `IN_GENRE`.
 - El identificador de película del XML se usa como `media_catalog._id` en MongoDB y como `Movie.id` en Neo4j. La transformación JSON incluye el reparto y las especificaciones técnicas del feed.
-- Para las sesiones se compararán una clave monótona por fecha o ID y la clave compuesta `{ country: 1, user_id: 'hashed' }`. El análisis revisará la concentración de escrituras, la distribución por país y el efecto de cada opción en el enrutamiento de consultas.
 
 ## Ejecutar el módulo XML
 
@@ -120,7 +119,14 @@ Copia el contenido de cada archivo de consulta en una ejecución separada y escr
 
 La [evidencia de PROFILE](neo4j/profile-evidence.txt) contiene los parámetros, resultados y planes que devolvió Neo4j 2026.10.2 Community con los datos de prueba.
 
-## Orden de implementación
+## Módulo 4 · Distribución y escalabilidad
 
-1. Redactar el análisis de distribución.
-2. Ejecutar de punta a punta el script de demostración.
+El módulo pide un análisis de diseño y se puede entregar sin desplegar un clúster.
+
+- **Fragmentación de `playback_sessions`.** Una fecha o un ID creciente concentra nuevas escrituras en el rango más reciente. Se propone `{ country: 1, user_id: 'hashed' }` para agrupar por país y repartir usuarios entre los shards asignados a cada zona. [Selección de shard key en MongoDB](https://www.mongodb.com/docs/manual/core/sharding-choose-a-shard-key/)
+- **Replica set de tres nodos.** Un primario recibe escrituras y dos secundarios replican. Con `writeConcern: { w: 'majority' }`, confirmar una escritura requiere dos de los tres miembros con datos. Si cae el primario, los dos secundarios pueden elegir un nuevo primario. [Arquitectura de tres nodos](https://www.mongodb.com/docs/manual/core/replica-set-architecture-three-members/)
+- **Matriz CAP.** Durante una partición de red, Catálogo y Streaming priorizan disponibilidad y aceptan datos temporalmente desactualizados (AP con BASE). Facturación y Licencias priorizan decisiones consistentes y posponen operaciones que no pueden confirmar (CP con transacciones ACID). [Teorema CAP, Gilbert y Lynch](https://groups.csail.mit.edu/tds/papers/Gilbert/Brewer2.pdf)
+
+## Siguiente módulo
+
+Integrar MongoDB y Neo4j y verificar el flujo de demostración de punta a punta.
