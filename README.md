@@ -8,7 +8,7 @@ Prototipo de persistencia políglota para un servicio de streaming. XML represen
 | --- | --- | --- |
 | XML | Feed de al menos cinco películas, dos consultas XPath y una transformación FLWOR | Implementado con datos ficticios de tres distribuidoras |
 | MongoDB | Tres colecciones con al menos diez documentos cada una, dos operaciones MQL, dos agregaciones e índice compuesto con evidencia de ejecución | Implementado y verificado localmente |
-| Neo4j | Unicidad y carga con MERGE de al menos seis usuarios y seis películas, recomendación social, camino mínimo y evidencia de PROFILE | Carga inicial disponible. Consultas y evidencia pendientes |
+| Neo4j | Unicidad y carga con MERGE de al menos seis usuarios y seis películas, recomendación social, camino mínimo y evidencia de PROFILE | Carga y consultas verificadas. Evidencia de PROFILE pendiente |
 | Distribución | Comparación de dos claves de fragmentación, réplica de tres nodos y matriz CAP | Pendiente |
 | Integración | Script que lea XML, escriba en ambos motores, muestre recomendaciones y sirva para la demo | Pendiente |
 
@@ -90,8 +90,20 @@ cypher-shell -a bolt://localhost:7687 -u neo4j -d cineverse-graph -f neo4j/seed.
 
 La carga crea cuatro restricciones de unicidad, seis usuarios y seis películas con los mismos IDs que en MongoDB. También carga sus directores, géneros, seguimientos, reproducciones y calificaciones de usuarios en escala de 1 a 5. El script usa `IF NOT EXISTS` y `MERGE` para poder repetir la carga.
 
+## Ejecutar las consultas de Neo4j
+
+Después de cargar el grafo:
+
+```powershell
+cypher-shell -a bolt://localhost:7687 -u neo4j -d cineverse-graph -P "{viewerId: 'u001'}" -f neo4j/recommendations.cypher
+cypher-shell -a bolt://localhost:7687 -u neo4j -d cineverse-graph -P "{sourceId: 'u001', targetId: 'u004'}" -f neo4j/shortest-path.cypher
+```
+
+La recomendación considera calificaciones de al menos 4 de personas a las que el usuario sigue directamente y excluye las películas que ya vio. Para `u001`, devuelve *Archipiélago rojo* (dos recomendaciones, promedio 4.5) y *Ruido de fondo* (una recomendación, promedio 4.0), en ese orden.
+
+La consulta de camino mínimo sigue la dirección de `FOLLOWS`. Entre `u001` y `u004` encuentra la ruta `u001 → u002 → u004`, de dos saltos. Si el destino no es alcanzable, devuelve cero filas.
+
 ## Orden de implementación
 
-1. Implementar y verificar las consultas de recomendación social y camino mínimo en Neo4j.
-2. Capturar los planes de ejecución con `PROFILE`.
-3. Redactar el análisis de distribución y ejecutar de punta a punta el script de demostración.
+1. Capturar los planes de ejecución con `PROFILE`.
+2. Redactar el análisis de distribución y ejecutar de punta a punta el script de demostración.
