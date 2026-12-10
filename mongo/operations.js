@@ -1,4 +1,4 @@
-const database = db.getSiblingDB('cineverse_db');
+const database = db.getSiblingDB(process.env.MONGODB_DATABASE || 'cineverse_db');
 
 // Ambas condiciones se aplican a la misma entrada del reparto.
 const movies = database.media_catalog.find(

@@ -1,4 +1,4 @@
-const database = db.getSiblingDB('cineverse_db');
+const database = db.getSiblingDB(process.env.MONGODB_DATABASE || 'cineverse_db');
 const sessions = database.playback_sessions;
 const filter = {
   user_id: 'u001',

@@ -14,7 +14,7 @@ if (new Set(mediaIds).size !== mediaIds.length) {
   throw new Error('El catálogo de BaseX contiene identificadores duplicados.');
 }
 
-const database = db.getSiblingDB('cineverse_db');
+const database = db.getSiblingDB(process.env.MONGODB_DATABASE || 'cineverse_db');
 const users = Array.from({ length: 10 }, (_, index) => ({
   _id: `u${String(index + 1).padStart(3, '0')}`,
   name: `Perfil ${index + 1}`,

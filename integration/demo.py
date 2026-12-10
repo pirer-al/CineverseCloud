@@ -8,6 +8,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+from dotenv import load_dotenv
 from neo4j import GraphDatabase, RoutingControl
 from neo4j.exceptions import DriverError, Neo4jError
 from pymongo import MongoClient
@@ -108,6 +109,7 @@ def main():
     args = parser.parse_args()
 
     try:
+        load_dotenv(ROOT / ".env", override=False, encoding="utf-8-sig")
         movie = read_movie(args.movie_id)
         password = os.environ.get("NEO4J_PASSWORD") or getpass.getpass("Contraseña de Neo4j: ")
         run_demo(movie, args.viewer_id, password)

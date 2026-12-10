@@ -1,4 +1,4 @@
-const database = db.getSiblingDB('cineverse_db');
+const database = db.getSiblingDB(process.env.MONGODB_DATABASE || 'cineverse_db');
 
 const topContents = database.playback_sessions.aggregate([
   { $group: { _id: '$media_id', total_minutes: { $sum: '$minutes_watched' } } },

@@ -144,7 +144,16 @@ python -m pip install -r integration/requirements.txt
 python -X utf8 integration/demo.py
 ```
 
-El script pide la contraseña de Neo4j. Puedes pasarla mediante `NEO4J_PASSWORD`. Para apuntar a otras instancias, puedes definir `MONGODB_URI`, `MONGODB_DATABASE`, `NEO4J_URI`, `NEO4J_DATABASE` y `NEO4J_USERNAME`. Si tu instancia de Neo4j usa la base `neo4j`, configura `$env:NEO4J_DATABASE = 'neo4j'` antes de ejecutar el script.
+Copia `.env.example` a `.env` para guardar tu configuración local. Ajusta las URI, los nombres de las bases y el usuario si usas otra instancia. Por ejemplo, pon `NEO4J_DATABASE=neo4j` si esa es la base en la que cargaste el grafo. El script lee el archivo desde la raíz del proyecto. Las variables ya definidas en la terminal tienen prioridad. Si dejas `NEO4J_PASSWORD` vacío, la demo te solicita la contraseña. Git ignora `.env`.
+
+Con las dependencias instaladas, puedes cargar ambas bases usando la misma configuración de `.env`:
+
+```powershell
+python -m dotenv -f .env run --no-override -- powershell -NoProfile -File mongo/seed.ps1
+python -m dotenv -f .env run --no-override -- cypher-shell -f neo4j/seed.cypher
+```
+
+La segunda línea usa las variables `NEO4J_*` de Cypher Shell. Para los ejemplos de `mongosh`, usa la URI de tu instancia. Los scripts MQL toman el nombre de la base de `MONGODB_DATABASE` si está definida en el entorno.
 
 La demo usa `catalogo-para-mongo.xq` para leer *Ecos del norte* (`m008`) del XML, inserta o actualiza su ficha en `media_catalog` y enlaza su nodo `Movie` con `Genre` mediante `IN_GENRE`. Luego ejecuta `neo4j/recommendations.cypher` para `u001` y muestra *Archipiélago rojo* y *Ruido de fondo* con el grafo de prueba. Puedes elegir otros IDs con `--movie-id` y `--viewer-id`.
 

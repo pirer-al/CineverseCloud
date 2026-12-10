@@ -1,6 +1,10 @@
 param(
-    [string]$MongoUri = 'mongodb://localhost:27017'
+    [string]$MongoUri = $env:MONGODB_URI
 )
+
+if (-not $MongoUri) {
+    $MongoUri = 'mongodb://localhost:27017'
+}
 
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
