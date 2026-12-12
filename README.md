@@ -10,16 +10,6 @@ Los comandos se ejecutan desde la raíz del repositorio en PowerShell. Para la d
 2. [Carga los datos de MongoDB](#cargar-los-datos-de-mongodb) y [carga el grafo de Neo4j](#cargar-el-grafo-de-neo4j).
 3. [Ejecuta la integración](#ejecutar-la-integración-local) para cargar una película desde el XML en ambos motores y ver las recomendaciones en consola.
 
-## Alcance de la entrega
-
-| Módulo | Lo que pide la especificación | Estado |
-| --- | --- | --- |
-| XML | Feed de al menos cinco películas, dos consultas XPath y una transformación FLWOR | Implementado con datos ficticios de tres distribuidoras |
-| MongoDB | Tres colecciones con al menos diez documentos cada una, dos operaciones MQL, dos agregaciones e índice compuesto con evidencia de ejecución | Implementado y verificado localmente |
-| Neo4j | Unicidad y carga con MERGE de al menos seis usuarios y seis películas, recomendación social, camino mínimo y evidencia de PROFILE | Implementado y verificado localmente |
-| Distribución | Comparación de dos claves de fragmentación, réplica de tres nodos y matriz CAP | Diseño resumido |
-| Integración | Script que lea XML, escriba en ambos motores, muestre recomendaciones y sirva para la demo | Flujo verificado localmente |
-
 ## Modelo inicial
 
 - En `cineverse_db`, `media_catalog` contendrá las fichas de películas con reparto y especificaciones técnicas embebidos, porque la ficha se consulta como una unidad. `users` contendrá el historial de las últimas cinco búsquedas. `playback_sessions` referenciará al usuario y a la película por ID, ya que ambos se reutilizan en muchas sesiones y el historial de reproducción crece de forma independiente.
